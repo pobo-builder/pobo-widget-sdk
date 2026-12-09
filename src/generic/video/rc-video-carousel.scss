@@ -219,10 +219,11 @@
     display: none;
   }
 
-  // Mizí plynule, vrací se hned: při pauze by jinak prosvitlo ovládání Bunny.
+  // Mizí rychle, vrací se hned: při pauze by jinak prosvitlo ovládání Bunny.
+  // Krátký přechod, protože snímek videa se od náhledu liší a při delším prolínání je vidět dvojitý obraz.
   &__item--playing &__video-img {
     opacity: 0;
-    transition: opacity .3s ease;
+    transition: opacity .12s ease-out;
   }
 
   &__title {
