@@ -1318,7 +1318,8 @@
   // Video carousel
   --pobo-video-carousel-max-width: 100%;
   --pobo-video-carousel-margin: 0 auto;
-  --pobo-video-carousel-padding: 0;
+  --pobo-video-carousel-gutter: 50px;
+  --pobo-video-carousel-gutter-sm: 0px;
   --pobo-video-carousel-bg: transparent;
   --pobo-video-carousel-gap: 16px;
   --pobo-video-carousel-per-view: 4.3;
@@ -1329,7 +1330,8 @@
   --pobo-video-carousel-video-aspect-ratio: 4 / 5;
   --pobo-video-carousel-video-max-height: 640px;
   --pobo-video-carousel-single-aspect-ratio: 16 / 9;
-  --pobo-video-carousel-video-object-fit: cover;
+  --pobo-video-carousel-iframe-aspect-ratio: 16 / 9;
+  --pobo-video-carousel-iframe-crop: 80px;
   --pobo-video-carousel-video-border-radius: 8px;
   --pobo-video-carousel-video-bg: #f0edea;
   --pobo-video-carousel-indicator-content: "";
@@ -1337,27 +1339,18 @@
   --pobo-video-carousel-indicator-offset: 12px;
   --pobo-video-carousel-indicator-bg: rgba(0, 0, 0, .4);
   --pobo-video-carousel-indicator-color: #ffffff;
-  --pobo-video-carousel-title-font-family: var(--pobo-font-family);
+  --pobo-video-carousel-title-font-family: var(--pobo-global-font-family, var(--pobo-font-family));
   --pobo-video-carousel-title-font-size: 18px;
   --pobo-video-carousel-title-line-height: 24px;
   --pobo-video-carousel-title-font-weight: 600;
   --pobo-video-carousel-title-color: #0c0c0c;
   --pobo-video-carousel-title-margin: 12px 0 4px 0;
-  --pobo-video-carousel-text-font-family: var(--pobo-font-family);
+  --pobo-video-carousel-text-font-family: var(--pobo-global-font-family, var(--pobo-font-family));
   --pobo-video-carousel-text-font-size: 15px;
   --pobo-video-carousel-text-line-height: 22px;
   --pobo-video-carousel-text-font-weight: 400;
   --pobo-video-carousel-text-color: #3d3d3d;
   --pobo-video-carousel-text-margin: 0;
-  --pobo-video-carousel-arrow-size: 40px;
-  --pobo-video-carousel-arrow-offset: 8px;
-  --pobo-video-carousel-arrow-bg: #ffffff;
-  --pobo-video-carousel-arrow-hover-bg: #f2f2f2;
-  --pobo-video-carousel-arrow-color: #1b1f24;
-  --pobo-video-carousel-arrow-border: none;
-  --pobo-video-carousel-arrow-border-radius: 50%;
-  --pobo-video-carousel-arrow-box-shadow: 0 2px 10px rgba(0, 0, 0, .18);
-  --pobo-video-carousel-arrow-focus-outline: 3px solid #1f6feb;
 
   --pobo-hotspot-max-width: 100%;
   --pobo-hotspot-margin: 0 auto;
