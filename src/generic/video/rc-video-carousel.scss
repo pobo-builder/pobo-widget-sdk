@@ -59,15 +59,15 @@
     --rc-video-carousel-visible: min(var(--rc-video-carousel-per-view), var(--rc-video-carousel-count));
 
     @container (max-width: 899.98px) {
-      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-lg);
+      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-max-900);
     }
 
     @container (max-width: 639.98px) {
-      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-md);
+      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-max-640);
     }
 
     @container (max-width: 419.98px) {
-      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-sm);
+      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-max-420);
     }
   }
 
@@ -178,7 +178,9 @@
   // černé pruhy a jeho ovládací lišta (ukáže se na chvíli po startu přehrávání) spadne do spodního pruhu,
   // který karta ořízne.
   // pointer-events: none, aby iframe nepohltil swipe karuselu ani najetí myší.
-  &__iframe {
+  // Dokud video nehraje, je iframe průhledný: ovládání Bunny v pauze nesmí prosvitnout ani tam,
+  // kde se náhled ještě nenačetl nebo chybí. Dvě třídy kvůli šablonám e-shopů (např. „#description iframe“).
+  &__video > &__iframe {
     position: absolute;
     top: 50%;
     left: 50%;
@@ -190,7 +192,12 @@
     padding: 0;
     border: 0;
     transform: translate(-50%, -50%);
+    opacity: 0;
     pointer-events: none;
+  }
+
+  &__item--playing &__video > &__iframe {
+    opacity: 1;
   }
 
   // Náhled videa (Bunny thumbnail.jpg) přes iframe. Zakrývá ovládání Bunny přehrávače v pauze
@@ -250,8 +257,8 @@
   .pb-carousel-inner__trigger-right {
     top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--pobo-video-carousel-video-aspect-ratio)), var(--pobo-video-carousel-video-max-height)) / 2 - var(--pobo-carousel-inner-trigger-size) / 2);
 
-    // Na dotykových zařízeních stačí swipe.
-    @media (hover: none) {
+    // Na dotykových zařízeních stačí swipe. Stejná detekce jako v runtime (myš = hover + jemný ukazatel).
+    @media (hover: none), (pointer: coarse) {
       display: none;
     }
   }

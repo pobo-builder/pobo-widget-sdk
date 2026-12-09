@@ -289,17 +289,26 @@
       player.iframe.contentWindow.postMessage(JSON.stringify({ context: 'player.js', version: '0.0.11', method: method, value: value }), ORIGIN);
     }
 
-    // Bunny neposílá události play/pause, proto po příkazu play ověřujeme stav dotazem getPaused.
+    // Bunny neposílá události play/pause a getPaused hlásí false hned po příkazu play, i když video
+    // ještě načítá. Za skutečné přehrávání proto bereme až posun času videa (getCurrentTime).
     // Ptáme se, dokud video chceme pustit (max. cca 15 s), i na pomalém připojení.
+    // Na jeden přehrávač běží vždy jen jeden dotazovací časovač.
     function confirmPlaying(player, attempt) {
+      clearTimeout(player.confirmTimer);
+      if (attempt === 0) player.baseTime = null;
       if (!player.wanted || player.item.classList.contains(PLAYING) || attempt > 100) return;
-      send(player, 'getPaused');
-      setTimeout(function () { confirmPlaying(player, attempt + 1); }, 150);
+      send(player, 'getCurrentTime');
+      player.confirmTimer = setTimeout(function () { confirmPlaying(player, attempt + 1); }, 150);
     }
 
     function setPlaying(player, play) {
       player.wanted = play;
-      if (!play) player.item.classList.remove(PLAYING);
+      if (!play) {
+        clearTimeout(player.confirmTimer);
+        clearTimeout(player.showTimer);
+        player.showTimer = null;
+        player.item.classList.remove(PLAYING);
+      }
       if (play) mount(player);
       if (!player.ready) return;
       send(player, play ? 'play' : 'pause');
@@ -325,9 +334,17 @@
       // Přístupnost: iframe je schovaný pod náhledem, klávesnicí se na něj nemá dát dostat.
       iframe.setAttribute('title', player.title);
       iframe.setAttribute('tabindex', '-1');
-      iframe.addEventListener('load', function () { player.probes = 0; probe(player); });
+      // Při (opětovném) načtení iframe přehrávač zapomene stav, proto ready nulujeme a ptáme se znovu.
+      iframe.addEventListener('load', function () {
+        player.ready = false;
+        player.probes = 0;
+        player.item.classList.remove(PLAYING);
+        probe(player);
+      });
       player.iframe = iframe;
       player.video.insertBefore(iframe, player.video.firstChild);
+      // Náhled je lazy. Když se přehrávač vkládá, má být i náhled načtený (zakrývá šedé pozadí, nese poměr stran).
+      if (player.img) player.img.loading = 'eager';
     }
 
     // Třídu __item--playing nastavujeme, až přehrávač potvrdí, že hraje, ne hned při hoveru.
@@ -342,10 +359,17 @@
           player.ready = true;
           setPlaying(player, player.wanted);
         }
-        // Náhled schováme, až video opravdu hraje, jinak by na chvíli vykouklo ovládání Bunny.
-        // Krátká prodleva nechá Bunny doanimovat zmizení velkého tlačítka play.
-        if (data.event === 'getPaused' && data.value === false && player.wanted) {
-          setTimeout(function () { if (player.wanted) player.item.classList.add(PLAYING); }, 250);
+        // Náhled schováme, až se čas videa posune (video opravdu hraje), jinak by vykouklo ovládání
+        // nebo načítání Bunny. Krátká prodleva nechá Bunny doanimovat zmizení velkého tlačítka play.
+        if (data.event === 'getCurrentTime' && player.wanted && typeof data.value === 'number') {
+          if (player.baseTime === null) {
+            player.baseTime = data.value;
+          } else if (data.value !== player.baseTime && !player.showTimer) {
+            player.showTimer = setTimeout(function () {
+              player.showTimer = null;
+              if (player.wanted) player.item.classList.add(PLAYING);
+            }, 250);
+          }
         }
       });
     });
@@ -365,7 +389,13 @@
           library: video.dataset.poboVideoLibrary,
           id: video.dataset.poboVideoId,
           title: title && title.textContent.trim() ? title.textContent.trim() : 'Video',
+          img: item.querySelector('.rc-video-carousel__video-img'),
           iframe: null,
+          ratio: 0,
+          userPaused: false,
+          baseTime: null,
+          confirmTimer: null,
+          showTimer: null,
           ready: false,
           wanted: false,
           probes: 0
@@ -374,7 +404,7 @@
         rootPlayers.push(player);
 
         // Poměr stran nahraného videa (na výšku i na šířku) vezmeme z náhledu, má stejné rozměry jako video.
-        var img = item.querySelector('.rc-video-carousel__video-img');
+        var img = player.img;
         function setRatio() {
           if (img.naturalWidth && img.naturalHeight) video.style.setProperty('--pobo-video-carousel-iframe-aspect-ratio', img.naturalWidth + ' / ' + img.naturalHeight);
         }
@@ -389,6 +419,20 @@
         } else if (reduceMotion) {
           // Dotyk a omezené animace: video se samo nepustí, hraje až po klepnutí.
           item.addEventListener('click', function () { setPlaying(player, !player.wanted); });
+        } else {
+          // Dotyk: klepnutí na hrající video ho zastaví a samospouštění se na celé stránce zastaví,
+          // dokud karta neodjede z obrazovky. Pohyblivý obsah tak jde vždy zastavit (WCAG 2.2.2).
+          // Klepnutí na jinou kartu pustí tu.
+          item.addEventListener('click', function () {
+            if (player.wanted) {
+              player.userPaused = true;
+              touchPreferred = null;
+            } else {
+              players.forEach(function (p) { p.userPaused = false; });
+              touchPreferred = player;
+            }
+            pickTouchPlayer();
+          });
         }
       });
 
@@ -398,7 +442,8 @@
         return;
       }
 
-      // Přehrávače načítáme jen u karet, které jsou vidět nebo jsou v karuselu hned vedle (o šířku karuselu dál).
+      // Přehrávače načítáme jen u karet, které jsou vidět, a kousek dopředu: na desktopu čtvrt šířky karuselu
+      // (cca jedna karta), na dotyku šířku karuselu (karta vedle, na kterou se swipuje).
       // Karusel posouvá vodorovně, proto sledujeme karty vůči __inner. Pozorovat je začneme,
       // až se widget svisle přiblíží k obrazovce (300px předstih).
       var itemObserver = new IntersectionObserver(function (entries) {
@@ -409,7 +454,7 @@
           });
           itemObserver.unobserve(entry.target);
         });
-      }, { root: inner, rootMargin: '0px 100% 0px 0px' });
+      }, { root: inner, rootMargin: canHover ? '0px 25% 0px 0px' : '0px 100% 0px 0px' });
 
       var rootObserver = new IntersectionObserver(function (entries) {
         if (!entries.some(function (entry) { return entry.isIntersecting; })) return;
@@ -419,16 +464,43 @@
       rootObserver.observe(root);
     });
 
-    // Dotyk: hraje video, které je z větší části vidět. Myš s omezenými animacemi řeší hover (záměrný úkon).
+    // Dotyk: na celé stránce hraje jen jedno video, to nejvíc vidět (aspoň ze 60 %).
+    // Měříme samotné video, ne celou kartu s textem (na telefonu na šířku by karta nikdy nebyla vidět ze 60 %).
+    var touchPreferred = null;
+
+    function pickTouchPlayer() {
+      var best = null;
+      var userPaused = players.some(function (player) { return player.userPaused; });
+      if (touchPreferred && touchPreferred.ratio >= 0.1) {
+        best = touchPreferred;
+      } else if (!userPaused) {
+        players.forEach(function (player) {
+          if (player.ratio >= 0.6 && (!best || player.ratio > best.ratio)) best = player;
+        });
+      }
+      players.forEach(function (player) {
+        if (player !== best && player.wanted) setPlaying(player, false);
+      });
+      if (best && !best.wanted) setPlaying(best, true);
+    }
+
+    // Myš s omezenými animacemi řeší hover (záměrný úkon uživatele).
     if (!canHover && !reduceMotion && hasIO) {
       var observer = new IntersectionObserver(function (entries) {
         entries.forEach(function (entry) {
           players.forEach(function (player) {
-            if (player.item === entry.target) setPlaying(player, entry.intersectionRatio >= 0.6);
+            if (player.video !== entry.target) return;
+            player.ratio = entry.isIntersecting ? entry.intersectionRatio : 0;
+            // Karta odjela z obrazovky: ruční pauza i ruční volba se zapomenou.
+            if (player.ratio < 0.1) {
+              player.userPaused = false;
+              if (touchPreferred === player) touchPreferred = null;
+            }
           });
         });
-      }, { threshold: [0, 0.6] });
-      players.forEach(function (player) { observer.observe(player.item); });
+        pickTouchPlayer();
+      }, { threshold: [0, 0.1, 0.6, 0.8, 1] });
+      players.forEach(function (player) { observer.observe(player.video); });
     }
   })();
 </script>
