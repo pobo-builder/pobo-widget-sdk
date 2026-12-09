@@ -1,0 +1,228 @@
+.rc-video-carousel {
+  // Kolik karet je vidět naráz. Desetinné číslo (např. 1.2) nechá vykouknout kus další karty.
+  --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view);
+
+  // Počet videí, doplní se přes :has() níž. Bez podpory :has() zůstane velké číslo = běžný karusel.
+  --rc-video-carousel-count: 99;
+
+  position: relative;
+  width: 100%;
+  max-width: var(--pobo-video-carousel-max-width);
+  margin: var(--pobo-video-carousel-margin);
+  padding: var(--pobo-video-carousel-padding);
+  background: var(--pobo-video-carousel-bg);
+
+  @include media-breakpoint-down(lg) {
+    --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-lg);
+  }
+
+  @include media-breakpoint-down(md) {
+    --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-md);
+  }
+
+  @include media-breakpoint-down(sm) {
+    --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-sm);
+  }
+
+  // Méně videí, než se vejde na řádek: karty se roztáhnou na celou šířku.
+  &:has(.rc-video-carousel__item:last-child:nth-child(1)) {
+    --rc-video-carousel-count: 1;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(2)) {
+    --rc-video-carousel-count: 2;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(3)) {
+    --rc-video-carousel-count: 3;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(4)) {
+    --rc-video-carousel-count: 4;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(5)) {
+    --rc-video-carousel-count: 5;
+  }
+
+  &__track {
+    --rc-video-carousel-visible: min(var(--rc-video-carousel-per-view), var(--rc-video-carousel-count));
+
+    display: flex;
+    gap: var(--pobo-video-carousel-gap);
+    overflow-x: auto;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -webkit-overflow-scrolling: touch;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    @media (prefers-reduced-motion: reduce) {
+      scroll-behavior: auto;
+    }
+  }
+
+  &__item {
+    --pobo-typo-h3-font-family: var(--pobo-video-carousel-title-font-family);
+    --pobo-typo-h3-font-size: var(--pobo-video-carousel-title-font-size);
+    --pobo-typo-h3-line-height: var(--pobo-video-carousel-title-line-height);
+    --pobo-typo-h3-font-weight: var(--pobo-video-carousel-title-font-weight);
+    --pobo-typo-h3-font-color: var(--pobo-video-carousel-title-color);
+    --pobo-typo-h3-margin: var(--pobo-video-carousel-title-margin);
+    --pobo-typo-h3-padding: 0;
+    --pobo-typo-h3-before-content: none;
+
+    flex: 0 0 calc((100% - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible));
+    min-width: 0;
+    scroll-snap-align: start;
+    text-align: var(--pobo-video-carousel-text-align);
+  }
+
+  &__video {
+    position: relative;
+    width: 100%;
+    max-height: var(--pobo-video-carousel-video-max-height);
+    aspect-ratio: var(--pobo-video-carousel-video-aspect-ratio);
+    overflow: hidden;
+    border-radius: var(--pobo-video-carousel-video-border-radius);
+    background: var(--pobo-video-carousel-video-bg);
+
+    // Kolečko s trojúhelníkem: napoví, že je to video. Zmizí, když video hraje.
+    &::before,
+    &::after {
+      content: var(--pobo-video-carousel-indicator-content);
+      position: absolute;
+      left: var(--pobo-video-carousel-indicator-offset);
+      bottom: var(--pobo-video-carousel-indicator-offset);
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    &::before {
+      width: var(--pobo-video-carousel-indicator-size);
+      height: var(--pobo-video-carousel-indicator-size);
+      border-radius: 50%;
+      background: var(--pobo-video-carousel-indicator-bg);
+    }
+
+    &::after {
+      width: calc(var(--pobo-video-carousel-indicator-size) * .32);
+      height: calc(var(--pobo-video-carousel-indicator-size) * .36);
+      margin: 0 0 calc(var(--pobo-video-carousel-indicator-size) * .32) calc(var(--pobo-video-carousel-indicator-size) * .38);
+      background: var(--pobo-video-carousel-indicator-color);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+  }
+
+  // Jedno video přes celou šířku: širší poměr, ať výřez nevypadá jako roztažená karta.
+  &:has(&__item:only-child) &__video {
+    @include media-breakpoint-up(md) {
+      aspect-ratio: var(--pobo-video-carousel-single-aspect-ratio);
+    }
+  }
+
+  &__item--playing &__video {
+    &::before,
+    &::after {
+      opacity: 0;
+    }
+  }
+
+  &__video-el {
+    display: block;
+    width: 100%;
+    height: 100%;
+    margin: 0;
+    object-fit: var(--pobo-video-carousel-video-object-fit);
+  }
+
+  &__title {
+    display: block;
+    margin: var(--pobo-video-carousel-title-margin);
+    padding: 0;
+    color: var(--pobo-video-carousel-title-color);
+    font-family: var(--pobo-video-carousel-title-font-family);
+    font-size: var(--pobo-video-carousel-title-font-size);
+    font-weight: var(--pobo-video-carousel-title-font-weight);
+    line-height: var(--pobo-video-carousel-title-line-height);
+  }
+
+  &__text {
+    display: block;
+    margin: var(--pobo-video-carousel-text-margin);
+    color: var(--pobo-video-carousel-text-color);
+    font-family: var(--pobo-video-carousel-text-font-family);
+    font-size: var(--pobo-video-carousel-text-font-size);
+    font-weight: var(--pobo-video-carousel-text-font-weight);
+    line-height: var(--pobo-video-carousel-text-line-height);
+  }
+
+  // Šipky vkládá JS, v HTML z editoru nejsou.
+  &__arrow {
+    position: absolute;
+    top: var(--rc-video-carousel-arrow-top, 50%);
+    z-index: 2;
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: var(--pobo-video-carousel-arrow-size);
+    height: var(--pobo-video-carousel-arrow-size);
+    padding: 0;
+    transform: translateY(-50%);
+    border: var(--pobo-video-carousel-arrow-border);
+    border-radius: var(--pobo-video-carousel-arrow-border-radius);
+    background: var(--pobo-video-carousel-arrow-bg);
+    box-shadow: var(--pobo-video-carousel-arrow-box-shadow);
+    color: var(--pobo-video-carousel-arrow-color);
+    cursor: pointer;
+    transition: opacity .2s ease, background .2s ease;
+
+    &:hover {
+      background: var(--pobo-video-carousel-arrow-hover-bg);
+    }
+
+    &:focus-visible {
+      outline: var(--pobo-video-carousel-arrow-focus-outline);
+      outline-offset: 2px;
+    }
+
+    &[disabled] {
+      opacity: 0;
+      pointer-events: none;
+    }
+
+    &--prev {
+      left: var(--pobo-video-carousel-arrow-offset);
+    }
+
+    &--next {
+      right: var(--pobo-video-carousel-arrow-offset);
+    }
+
+    svg {
+      display: block;
+      width: 45%;
+      height: 45%;
+    }
+
+    // Na dotykových zařízeních stačí swipe.
+    @media (hover: none) {
+      display: none;
+    }
+  }
+
+  &--static &__arrow {
+    display: none;
+  }
+}
+
+.content-editor__widget {
+  .rc-video-carousel {
+    max-width: 800px;
+  }
+}
