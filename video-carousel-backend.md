@@ -61,6 +61,26 @@ Poznámky:
 - Prázdný nadpis nebo popisek do HTML nevypisovat. CSS je sice skryje (`:empty`), ale prázdné `<h3>` vadí čtečkám.
 - Popisek (`__text`) je `<span>`, musí to být čistý text bez `<p>` a `<br>` z editoru.
 
+### Stav: hotovo v `pobo-laravel`, větev `video-carousel` (commit `0ec962ac9`)
+
+Body 1 a 2 jsou implementované a commitnuté, větev zatím není pushnutá.
+
+- Typ `video_carousel` v `WidgetTypeEnum`, položka = `stream_video` + `title` + `text`. Migrace ENUMu `widget.ai_widget_type` je spuštěná lokálně.
+- Šablona (`template.latte`, logika v `app/Support/Widget/VideoCarouselNode.php`) dělá z komponenty `video` s třídou `rc-video-carousel__video` přesně markup z 2b: div s `data-pobo-video-library` a `data-pobo-video-id` a náhledem `__video-img` uvnitř, bez iframe. Ověřeno vykreslením karty ze stromu, jaký vznikne nahráním markupu z 2a.
+- Neplatné nebo chybějící GUID: div `__video` se vypíše bez `data-*` a bez náhledu.
+- Prázdný nadpis a popisek se nevypisují (i v `marketplace.latte`). Popisek je čistý text: značky se odstraní, `<br>` a `</p>` se nahradí mezerou, výsledek se escapuje.
+- Nativní video (`nv-*`) beze změny, dál iframe z `iframe.mediadelivery.net`.
+- AI generování karusel nevyplňuje, převezme ho ze šablony beze změny (jako „Před a po“). AI konfigurace v `pobo:migrate-ai-config`: typ podle root class `widget-video-carousel` nebo podle třídy karty `rc-video-carousel__item`, 1 až 12 položek, role nadpisu, popisku a videa, kontejner karty.
+- Karta jde v editoru kopírovat (`rc-video-carousel__item` v `Widget::GLOBAL_COPYABLE_CLASS`). Prvek karty musí mít jen tuhle jednu třídu.
+- MCP: video jde do karty vložit (slot `stream_video` se mapuje i na neupravitelné komponentě `video`, dřív se GUID tiše zahodil, týkalo se i `nv-*`) a kontrola, že video patří e-shopu a je hotové, prochází i položky.
+
+Rozdíly proti ukázce v 2b, které nevadí:
+
+- Šablona vypisuje jen jeden obal, `widget-typography` nebo `widget-projector` podle nastavení e-shopu, ne oba vnořené (stejně jako u ostatních widgetů).
+- Obal `widget-container` dostane root class widgetu. Widget založený přes MCP má `pb-{id}-{slug}`, ne `widget-video-carousel`. CSS v SDK cílí na `.rc-video-carousel`, takže to vzhledu nevadí.
+
+Zbývá: založit widget (MCP `create_widget` → `upload_widget_html` s markupem z 2a → `set_widget_ai_config` → náhled), spustit `pobo:migrate-ai-config --dry-run`, ověřit na skutečném nahrání a zveřejnit v adminu až po nasazení backendu a nového `editor.js`.
+
 ## 3. Runtime v editor.js
 
 ### a) Karusel (stávající pb-carousel)
@@ -69,7 +89,7 @@ Widget používá existující `.pb-carousel-container` / `.pb-carousel-inner`, 
 
 Podmínka CSS: šipky (`.pb-carousel-inner__trigger-left/right`) musí zůstat v přímém potomkovi `.rc-video-carousel` (nebo jím být), mimo `__inner`. CSS jim tam nastavuje proměnné a měří svislou pozici vůči šířce widgetu. Uvnitř `__inner` by odjely s posunem.
 
-Opravy, které pomůžou i ostatním karuselům:
+Opravy šipek. **Platí jen pro `.rc-video-carousel`**, ostatní karusely zůstávají beze změny, viz 3e:
 
 1. Šipka posouvá o `container.offsetWidth` včetně paddingu widgetu (2 × 50px). U widgetu, kde vykukuje kus další karty (4.3 karty na řádek), se tím ta částečně viditelná karta přeskočí. Posouvat o `inner.clientWidth`, ideálně o `floor(počet viditelných karet) × (šířka karty + gap)`.
 2. Viditelnost šipek se počítá až v debounced scroll handleru, takže levá šipka je vidět hned po načtení. Zavolat výpočet jednou při initu a rozhodovat podle `inner.scrollWidth > inner.clientWidth` (i pro skrytí obou šipek, když není kam posouvat). Pak půjdou z CSS widgetu odstranit pravidla, která šipky skrývají podle počtu položek (jsou svázaná s výchozími hodnotami `--pobo-video-carousel-per-view*`).
@@ -145,16 +165,68 @@ Bod 3 je implementovaný v repozitáři `pobo-plugin` (z něj se builduje `edito
 - Proti ukázce v `generic.html` navíc:
   - při každém initu se zapomenou přehrávače, jejichž karta už není v DOM (LiveTemplate přepisuje obsah),
   - dotyk bez IntersectionObserveru: klepnutí video pustí nebo zastaví (ukázka by nepustila nic).
-- Opravy sdíleného karuselu v `src/editor/widget/Carousel.ts` (všechny body z 3a):
+- Opravy šipek v `src/editor/widget/Carousel.ts` (všechny body z 3a), jen pro `.rc-video-carousel` (viz 3e):
   1. šipka posouvá o `floor(viditelné karty) × (šířka karty + gap)`, bez změřitelné karty o `inner.clientWidth`,
   2. viditelnost šipek se počítá hned při initu a při změně velikosti (ResizeObserver), obě se schovají, když `scrollWidth <= clientWidth`,
   3. šipky nemají `id`,
   4. šipky mají `aria-label` podle `<html lang>` (cs, sk, pl, hu, de, ro, jinak en).
 - Rychlost startu po najetí (změřeno v prohlížeči): Bunny začne hrát do 40 ms po příkazu `play`. Původně se náhled schoval až zhruba za 0,75 s (dotaz `getCurrentTime` po 150 ms, k tomu 250 ms zdržení kvůli tlačítku play a 300 ms prolínání v CSS). Teď se `getCurrentTime` posílá každých 40 ms, zdržení 250 ms je pryč a náhled se schová 65 až 90 ms po najetí. Tlačítko play Bunny ukazuje jen v pauze, po příkazu `play` ho na snímcích nebylo vidět ani jednou. V `rc-video-carousel.scss` se zkrátilo prolínání náhledu z `.3s` na `.12s`, delší prolínání ukazovalo dvojitý obraz, protože snímek videa se od náhledu liší. Čisté hrající video je vidět zhruba 160 ms po najetí.
-- Změna kroku a šipek platí pro všechny karusely na všech eshopech. Selektor `#left` / `#right` se v `pobo-widget-sdk` nepoužívá.
+- Změna kroku a šipek platí jen pro videokarusel, ostatní karusely běží na produkčním kódu beze změny. Hotovo podle 3e v commitu `126c085`.
 - Testy: `tests/editor/widget/VideoCarousel.test.ts`, `tests/editor/widget/Carousel.test.ts`.
+- Opravy po nezávislém review (commit `43e9246`):
+  - přehrávání se potvrdí až po dvou po sobě rostoucích odpovědích `getCurrentTime`. Odpovědi nemají ID dotazu, takže opožděná odpověď z předchozího `play` (najetí, rychlé odjetí, znovu najetí) by jinak schovala náhled nad pauznutým videem. Start po najetí je teď 110 až 130 ms,
+  - když přehrávač neodpoví do 10 s, při dalším najetí nebo autoplay se ho runtime ptá znovu,
+  - na dotyku se ignoruje klepnutí na kartu, jejíž video je vidět méně než z 10 %,
+  - `VideoCarousel` se spouští před `Carousel`. Produkční kód karuselu spadne na `.pb-carousel-container` bez `.pb-carousel-inner` a shodil by i videokarusel (ve všech čtyřech místech, kde se spouští).
+- Ověřeno v prohlížeči (Chromium): nedostupné video zůstane na náhledu bez chyb v konzoli, karta bez ID nic nedělá, chybějící náhled = video hraje s výchozím poměrem 16 / 9. Zpomalené požadavky na Bunny (1,5 s na každý): náhled s indikátorem zůstane, dokud video nehraje (asi 5 s), načítání Bunny není vidět. Návrat zpět v prohlížeči: nic se nezdvojí, hover i autoplay fungují (bfcache v testovacím prohlížeči ověřit nešlo).
+- **Datová náročnost (původní měření, před úpravou níže):** `preload=true` stahuje video i bez interakce. Změřeno na testovacím eshopu (pobo.myshoptet.com, karusel s 8 videi, sloupec obsahu 719 px, 3 načtené přehrávače): desktop bez najetí 4,3 MB za 10 s, z toho 2,5 MB video, za 60 s 4,8 MB (video už neroste, zbytek jsou měřicí požadavky Bunny, asi 5 kB/s). Mobil (3 přehrávače, 1 hraje sám) 7,6 MB za 10 s, za 60 s 8,0 MB. Přednačítání tedy po začátku videa skončí, ale stojí asi 1,4 MB na přehrávač. Stahuje se až u widgetu (300 px předem), načtení stránky to nezdrží. Hotová varianta C (commit `5afc96e`): bez přednačítání pro šetření daty (`saveData`) a pomalé připojení (`effectiveType` 3g a horší), Safari tyto údaje neposkytuje.
+- Úprava dat (commit `5ead88d`), rozhodnuto: `levelCap=true` (Bunny omezí kvalitu podle velikosti přehrávače) všude kromě karuselu s jediným videem na desktopu, který je přes celou šířku widgetu a s omezením je rozmazaný. Na dotyku se přehrávače nevkládají dopředu, vkládá se jen přehrávač karty, která má hrát. Mobil na testovacím eshopu: za 10 s 1,0 MB místo 7,6 MB, první video naběhne za 0,8 s, po swipu na další kartu za 0,3 s (rychlé připojení, na pomalém 1 až 3 s, mezitím je vidět náhled).
+- `allow` iframe má navíc `fullscreen` (commit `c9d5b51`): Safari jinak při každém načtení hlásí v konzoli „Permission policy 'Fullscreen' check failed“ z přehrávače Bunny.
+- Testovací eshop pobo.myshoptet.com (nový `editor.js` podvržený přes Playwright, videokarusel vložený do stránky): starý karusel se chová stejně jako s produkčním `editor.js` (desktop i mobil: kroky, šipky, `id`, bez chyb). Videokarusel přebírá font eshopu, se Shoptetem se nic netluče, jediná chyba v konzoli je ze skriptu Facebooku a je tam i bez změn.
+- BrowserStack (automaticky, testovací eshop): Safari na macOS najetí → video 0,24 s, Firefox na Windows 0,54 s, Chrome na Samsung Galaxy S23 video samo naběhne a klepnutí ho zastaví. Bez chyb v konzoli.
+- `playsinline=true` v URL přehrávače (commit `c7dcbd8`), aby iPhone nepouštěl video ve svém přehrávači přes celou obrazovku.
+- Ruční test na iPhonu a iPadu (Safari, testovací stránka přes dočasnou veřejnou adresu): první video se samo pustí, při posunu karuselu se pustí další, klepnutí video zastaví a vrátí náhled. Oranžové tlačítko Bunny se neobjevilo, nic se neotevřelo přes celou obrazovku. iPad se chová stejně jako iPhone. Neověřeno: úsporný režim iPhonu (automatické přehrávání pak neproběhne, zůstane náhled s ikonou play).
 
 Po nasazení nového `editor.js` se dají z `rc-video-carousel.scss` smazat pravidla, která skrývají šipky podle počtu položek (`&:has(.rc-video-carousel__item:last-child:nth-child(-n+4))` a další). Dřív ne, jinak by šipky zůstaly vidět i tam, kde není kam posouvat.
+
+### e) Zadání: změny karuselu jen pro videokarusel
+
+**Stav: hotovo** v `pobo-plugin`, commit `126c085`. `git diff 88c5785^ -- src/editor/widget/Carousel.ts` nemá žádný odebraný ani změněný řádek, v produkční třídě přibyla jen podmínka `rc-video-carousel`. Testy podle zadání jsou v `tests/editor/widget/Carousel.test.ts`. V prohlížeči na všech karuselech z `generic.html` (1400 a 390 px): staré karusely posouvají o šířku widgetu, mají `id` a nemají `aria-label` ani nastavení šipek při načtení. Videokarusel posouvá po celých kartách, levá šipka je na začátku skrytá a při 1 a 3 videích na desktopu nejsou šipky žádné. Na skutečném eshopu se starým karuselem zatím ověřeno není.
+
+**Proč.** `pb-carousel` mají v popiscích tisíce produktů na mnoha eshopech. Změny v `Carousel.ts` (commity `88c5785` a `3596fe1`) mění, co zákazník na všech těch stránkách vidí:
+
+1. Šipka posouvá o celé karty místo o šířku widgetu a cíl se přichytává ke kartám.
+2. Šipky se nastaví hned při načtení: levá na začátku zmizí a obě zmizí, když se karty vejdou. Dřív byly vidět obě až do prvního posunu.
+3. Šipky ztratily `id="left"` / `id="right"`. V `pobo-widget-sdk` na ně nic necílí, ale vlastní CSS klientů ověřit nejde.
+4. ResizeObserver, `aria-label`, přeskočení karuselu bez `.pb-carousel-inner`.
+
+První verze nového kroku už jednou starší karusely rozbila. Karty v nich mají odsazení marginem, ne `gap`, takže krok vycházel kratší a karty se s každým kliknutím posouvaly mimo (opraveno v `3596fe1`). Takových rozdílů mezi starými karusely může být víc a projít ručně všechny eshopy nejde. Videokarusel nové chování potřebuje, ostatní karusely ne. Proto se nové chování zapne jen pro něj.
+
+Vlastní karusel pro videa nevzniká: zdvojil by šipky, jejich styly a proměnné a každá oprava by se dělala dvakrát.
+
+**Co udělat v `pobo-plugin`, `src/editor/widget/Carousel.ts`:**
+
+1. Karusel bez třídy `rc-video-carousel` se musí chovat **přesně jako v produkčním `editor.js`** (stav před `88c5785`). Nejjistější je vrátit pro něj původní kód beze změny, ne ho přepisovat:
+   - šipky přes `innerHTML` včetně `id="left"` / `id="right"`, bez `aria-label`,
+   - krok `carouselElement.offsetWidth`,
+   - viditelnost šipek jen v debounced scroll handleru, bez výpočtu při initu, bez ResizeObserveru,
+   - `data-pobo-init` nastavený na stejném místě jako dřív.
+2. Karusel s třídou `rc-video-carousel` (na stejném elementu jako `pb-carousel-container`) dostane nové chování: `carouselTarget`, `updateCarouselArrows` při initu i při změně velikosti, `aria-label`, bez `id`.
+3. Rozhodnutí podle třídy jednou při initu, např. `const enhanced = carouselElement.classList.contains('rc-video-carousel')`. Žádná jiná podmínka (lang, šířka, počet karet) do starého chování zasahovat nesmí.
+
+**Testy (`tests/editor/widget/Carousel.test.ts`):**
+
+- Starý karusel: po initu jsou obě šipky viditelné, mají `id="left"` / `id="right"` a nemají `aria-label`. Klik doprava posune `scrollLeft` přesně o `offsetWidth` kořene.
+- Videokarusel: levá šipka je skrytá hned po initu, obě se skryjí, když `scrollWidth <= clientWidth`, a posun jde po celých kartách.
+- Na jedné stránce starý i nový karusel vedle sebe: každý se chová podle svého.
+
+**Přejímka:**
+
+- Kód starého chování proti produkční verzi `Carousel.ts` nesmí mít žádný jiný rozdíl než podmínku `enhanced`. Ověřit přes `git diff` proti commitu před `88c5785`.
+- Ruční kontrola na jednom eshopu se starým karuselem (inline-block karty s marginem): šipky a posun stejné jako dnes.
+- Ruční kontrola videokaruselu: levá šipka skrytá na začátku, posun po celých kartách, při 1 až 4 videích na desktopu žádné šipky.
+
+CSS v `rc-video-carousel.scss` se kvůli tomu nemění. Pravidla, která skrývají šipky podle počtu videí, smí zmizet až po nasazení `editor.js` s tímto chováním (viz konec 3d).
 
 ## 4. Do budoucna
 
