@@ -23,14 +23,19 @@ i přehrávač načtou.
 
 ## Postup v adminu (Widgety a komponenty)
 
-1. U widgetu Karusel videí otevři „Nahrát HTML“, vlož markup níže a nahraj ho.
+1. Root třídu widgetu nastav ve tvaru `pb-<id>-karusel-videi` (na devu `pb-2106-karusel-videi`),
+   stejně jako u ostatních widgetů. Nikdy ne `rc-video-carousel`: root třída se vypisuje
+   na obal `widget-container` a karusel by pak měl třídu `rc-video-carousel` dvakrát.
+   Runtime by do každé karty vložil dva přehrávače a CSS by se aplikovalo i na obal.
+   Po změně root třídy je potřeba popisky s widgetem znovu zveřejnit.
+2. U widgetu Karusel videí otevři „Nahrát HTML“, vlož markup níže a nahraj ho.
    Pozor: nahrání prvky jen přidá. Pokud widget už nějaké prvky má, staré smaž
    v „Elementy widgetu“ (ikona koše), jinak bude widget obsahovat obojí.
-2. V „Elementy widgetu“ klikni na „Aktivovat hromadně“. Tím se zapne editovatelnost
+3. V „Elementy widgetu“ klikni na „Aktivovat hromadně“. Tím se zapne editovatelnost
    nadpisů a popisků.
-3. U každého prvku `rc-video-carousel__video` (4×) otevři úpravu, zaškrtni
+4. U každého prvku `rc-video-carousel__video` (4×) otevři úpravu, zaškrtni
    „Editovatelný element“ a ulož. Bez toho nejde video v editoru vyměnit.
-4. U každého nadpisu a popisku (8×) otevři úpravu a vyplň výchozí text pro sk, en, de,
+5. U každého nadpisu a popisku (8×) otevři úpravu a vyplň výchozí text pro sk, en, de,
    pl a hu podle tabulky překladů. Nahrání HTML do všech jazyků vloží češtinu.
    Pole `default` nech prázdné.
 
