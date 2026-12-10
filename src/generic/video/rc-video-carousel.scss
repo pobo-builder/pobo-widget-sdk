@@ -1,0 +1,341 @@
+// Karusel nativních videí (Bunny Stream iframe) s nadpisem a popiskem.
+// Posouvání a šipky obstarává runtime karusel Pobo (.pb-carousel-container / .pb-carousel-inner),
+// přehrávání na hover a ve viewportu runtime ovládá přes player.js (postMessage do iframe).
+// Počet karet na řádek se řídí šířkou widgetu (container query), ne šířkou okna, takže sedí i v úzkém
+// sloupci e-shopu a v náhledu editoru. Hranice šířky obsahu: 900px / 640px / 420px.
+// Okraj (gutter) se řídí oknem: Bootstrap 4 down(sm) < 768px.
+.rc-video-carousel {
+  // Počet videí, doplní se přes :has() níž. Bez podpory :has() zůstane velké číslo = běžný karusel.
+  --rc-video-carousel-count: 99;
+
+  position: relative;
+  isolation: isolate;
+  container-type: inline-size;
+  box-sizing: border-box;
+  width: 100%;
+  max-width: var(--pobo-video-carousel-max-width);
+  background: var(--pobo-video-carousel-bg);
+
+  // Runtime karusel (.pb-carousel-container) má vlastní padding a margin, tady je přebíjíme.
+  &,
+  &.pb-carousel-container {
+    margin: var(--pobo-video-carousel-margin);
+    padding: 0 var(--pobo-video-carousel-gutter);
+  }
+
+  @include media-breakpoint-down(sm) {
+    &,
+    &.pb-carousel-container {
+      padding: 0 var(--pobo-video-carousel-gutter-sm);
+    }
+  }
+
+  // Méně videí, než se vejde na řádek: karty se roztáhnou na celou šířku.
+  &:has(.rc-video-carousel__item:last-child:nth-child(1)) {
+    --rc-video-carousel-count: 1;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(2)) {
+    --rc-video-carousel-count: 2;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(3)) {
+    --rc-video-carousel-count: 3;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(4)) {
+    --rc-video-carousel-count: 4;
+  }
+
+  &:has(.rc-video-carousel__item:last-child:nth-child(5)) {
+    --rc-video-carousel-count: 5;
+  }
+
+  // Kolik karet je vidět naráz. Desetinné číslo (např. 4.3) nechá vykouknout kus další karty.
+  // Container query platí jen pro potomky kontejneru, proto proměnné nastavujeme na přímé potomky
+  // (__inner a obaly šipek, které vkládá runtime).
+  > * {
+    --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view);
+    --rc-video-carousel-visible: min(var(--rc-video-carousel-per-view), var(--rc-video-carousel-count));
+
+    @container (max-width: 899.98px) {
+      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-max-900);
+    }
+
+    @container (max-width: 639.98px) {
+      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-max-640);
+    }
+
+    @container (max-width: 419.98px) {
+      --rc-video-carousel-per-view: var(--pobo-video-carousel-per-view-max-420);
+    }
+  }
+
+  &__inner {
+    display: flex;
+    gap: var(--pobo-video-carousel-gap);
+    overflow: auto hidden;
+    overscroll-behavior-x: contain;
+    scroll-snap-type: x mandatory;
+    scroll-behavior: smooth;
+    scrollbar-width: none;
+    -ms-overflow-style: none;
+    white-space: normal;
+
+    &::-webkit-scrollbar {
+      display: none;
+    }
+
+    // Runtime karusel (.pb-carousel-inner) přidává rámeček, stín, zaoblení a overflow.
+    // Jeho styly se načítají až po widgetu, proto overflow a scroll-behavior opakujeme se zvýšenou specificitou.
+    &.pb-carousel-inner {
+      overflow: auto hidden;
+      border: 0;
+      border-radius: 0;
+      box-shadow: none;
+      white-space: normal;
+
+      @media (prefers-reduced-motion: reduce) {
+        scroll-behavior: auto;
+      }
+    }
+  }
+
+  &__item {
+    --pobo-typo-h3-font-family: var(--pobo-video-carousel-title-font-family);
+    --pobo-typo-h3-font-size: var(--pobo-video-carousel-title-font-size);
+    --pobo-typo-h3-line-height: var(--pobo-video-carousel-title-line-height);
+    --pobo-typo-h3-font-weight: var(--pobo-video-carousel-title-font-weight);
+    --pobo-typo-h3-font-color: var(--pobo-video-carousel-title-color);
+    --pobo-typo-h3-margin: var(--pobo-video-carousel-title-margin);
+    --pobo-typo-h3-padding: 0;
+    --pobo-typo-h3-before-content: none;
+
+    flex: 0 0 calc((100% - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible));
+    min-width: 0;
+    scroll-snap-align: start;
+    text-align: var(--pobo-video-carousel-text-align);
+    overflow-wrap: anywhere;
+  }
+
+  &__video {
+    position: relative;
+    isolation: isolate;
+    container-type: size;
+    width: 100%;
+    max-height: var(--pobo-video-carousel-video-max-height);
+    aspect-ratio: var(--pobo-video-carousel-video-aspect-ratio);
+    overflow: hidden;
+    border-radius: var(--pobo-video-carousel-video-border-radius);
+    background: var(--pobo-video-carousel-video-bg);
+
+    // Kolečko s trojúhelníkem: napoví, že je to video. Zmizí, když video hraje.
+    &::before,
+    &::after {
+      content: var(--pobo-video-carousel-indicator-content);
+      position: absolute;
+      left: var(--pobo-video-carousel-indicator-offset);
+      bottom: var(--pobo-video-carousel-indicator-offset);
+      z-index: 1;
+      pointer-events: none;
+      transition: opacity .2s ease;
+    }
+
+    &::before {
+      width: var(--pobo-video-carousel-indicator-size);
+      height: var(--pobo-video-carousel-indicator-size);
+      border-radius: 50%;
+      background: var(--pobo-video-carousel-indicator-bg);
+    }
+
+    &::after {
+      width: calc(var(--pobo-video-carousel-indicator-size) * .32);
+      height: calc(var(--pobo-video-carousel-indicator-size) * .36);
+      margin: 0 0 calc(var(--pobo-video-carousel-indicator-size) * .32) calc(var(--pobo-video-carousel-indicator-size) * .38);
+      background: var(--pobo-video-carousel-indicator-color);
+      clip-path: polygon(0 0, 100% 50%, 0 100%);
+    }
+  }
+
+  // Jedno video přes celou šířku: širší poměr, ať výřez nevypadá jako roztažená karta.
+  &:has(&__item:only-child) &__video {
+    @container (min-width: 640px) {
+      aspect-ratio: var(--pobo-video-carousel-single-aspect-ratio);
+    }
+  }
+
+  &__item--playing &__video {
+    &::before,
+    &::after {
+      opacity: 0;
+    }
+  }
+
+  // Bunny přehrávač video do iframe vždy vpasuje celé (pruhy), ořez neumí.
+  // Iframe proto zvětšíme podle poměru stran nahraného videa tak, aby kartu vyplnil (jako object-fit: cover).
+  // Poměr nahraného videa nastavuje runtime na __video (z rozměrů náhledu), proměnná je jen výchozí hodnota.
+  // Iframe je navíc o --pobo-video-carousel-iframe-crop vyšší nahoře i dole. Bunny video vycentruje mezi
+  // černé pruhy a jeho ovládací lišta (ukáže se na chvíli po startu přehrávání) spadne do spodního pruhu,
+  // který karta ořízne.
+  // pointer-events: none, aby iframe nepohltil swipe karuselu ani najetí myší.
+  // Dokud video nehraje, je iframe průhledný: ovládání Bunny v pauze nesmí prosvitnout ani tam,
+  // kde se náhled ještě nenačetl nebo chybí. Dvě třídy kvůli šablonám e-shopů (např. „#description iframe“).
+  &__video > &__iframe {
+    position: absolute;
+    top: 50%;
+    left: 50%;
+    display: block;
+    width: max(100cqw, 100cqh * (var(--pobo-video-carousel-iframe-aspect-ratio)));
+    height: calc(max(100cqh, 100cqw / (var(--pobo-video-carousel-iframe-aspect-ratio))) + var(--pobo-video-carousel-iframe-crop) * 2);
+    max-width: none;
+    margin: 0;
+    padding: 0;
+    border: 0;
+    transform: translate(-50%, -50%);
+    opacity: 0;
+    pointer-events: none;
+  }
+
+  &__item--playing &__video > &__iframe {
+    opacity: 1;
+  }
+
+  // Náhled videa (Bunny thumbnail.jpg) přes iframe. Zakrývá ovládání Bunny přehrávače v pauze
+  // a zmizí, až přehrávač ohlásí, že opravdu hraje (třída __item--playing).
+  &__video-img {
+    position: absolute;
+    inset: 0;
+    display: block;
+    width: 100%;
+    max-width: none;
+    height: 100%;
+    margin: 0;
+    object-fit: cover;
+    pointer-events: none;
+  }
+
+  &__video-img:not([src]),
+  &__video-img[src=""] {
+    display: none;
+  }
+
+  // Mizí rychle, vrací se hned: při pauze by jinak prosvitlo ovládání Bunny.
+  // Krátký přechod, protože snímek videa se od náhledu liší a při delším prolínání je vidět dvojitý obraz.
+  &__item--playing &__video-img {
+    opacity: 0;
+    transition: opacity .12s ease-out;
+  }
+
+  &__title {
+    display: block;
+    margin: var(--pobo-video-carousel-title-margin);
+    padding: 0;
+    color: var(--pobo-video-carousel-title-color);
+    font-family: var(--pobo-video-carousel-title-font-family);
+    font-size: var(--pobo-video-carousel-title-font-size);
+    font-weight: var(--pobo-video-carousel-title-font-weight);
+    line-height: var(--pobo-video-carousel-title-line-height);
+  }
+
+  &__text {
+    display: block;
+    margin: var(--pobo-video-carousel-text-margin);
+    color: var(--pobo-video-carousel-text-color);
+    font-family: var(--pobo-video-carousel-text-font-family);
+    font-size: var(--pobo-video-carousel-text-font-size);
+    font-weight: var(--pobo-video-carousel-text-font-weight);
+    line-height: var(--pobo-video-carousel-text-line-height);
+  }
+
+  &__title:empty,
+  &__text:empty {
+    display: none;
+  }
+
+  // Šipky vkládá runtime karusel, vzhled berou z globálních --pobo-carousel-* proměnných.
+  // Tady je jen svisle vystředíme na video místo na celý blok včetně textu.
+  .pb-carousel-inner__trigger-left,
+  .pb-carousel-inner__trigger-right {
+    top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--pobo-video-carousel-video-aspect-ratio)), var(--pobo-video-carousel-video-max-height)) / 2 - var(--pobo-carousel-inner-trigger-size) / 2);
+
+    // Na dotykových zařízeních stačí swipe. Stejná detekce jako v runtime (myš = hover + jemný ukazatel).
+    @media (hover: none), (pointer: coarse) {
+      display: none;
+    }
+  }
+
+  // Šipky schová runtime (editor.js), když se všechna videa vejdou a není kam posouvat.
+}
+
+.content-editor__widget {
+  .rc-video-carousel {
+    max-width: 800px;
+  }
+
+  // Editor nevykresluje facade (__video s náhledem), ale bootstrapový .embed-responsive-16by9
+  // s iframem přehrávače. Bez tohoto pravidla by video v editoru bylo 16:9 bez zaoblení.
+  // Rámeček dostane tvar karty a iframe ho vyplní (cover) stejně jako na e-shopu.
+  .rc-video-carousel__item > .embed-responsive {
+    container-type: size;
+    width: 100%;
+    max-height: var(--pobo-video-carousel-video-max-height);
+    aspect-ratio: var(--pobo-video-carousel-video-aspect-ratio);
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--pobo-video-carousel-video-border-radius);
+    background: var(--pobo-video-carousel-video-bg);
+
+    &::before {
+      display: none;
+    }
+
+    > .embed-responsive-item {
+      top: 50%;
+      bottom: auto;
+      left: 50%;
+      width: max(100cqw, 100cqh * (var(--pobo-video-carousel-iframe-aspect-ratio)));
+      max-width: none;
+      height: max(100cqh, 100cqw / (var(--pobo-video-carousel-iframe-aspect-ratio)));
+      border: 0;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  // Tlačítko „Vybrat video“ je absolutně pozicované. Bez relative na kartě by se tlačítka
+  // všech karet skládala přes sebe doprostřed karuselu. Svisle ho centrujeme na video
+  // stejným výpočtem výšky videa jako šipky (100cqw je šířka karuselu).
+  .rc-video-carousel__item {
+    position: relative;
+  }
+
+  // Na e-shopu se prázdný nadpis a popisek schovají (backend je ani nevypíše).
+  // V editoru ale pole musí zůstat, jinak by do něj po smazání nešlo znovu psát.
+  .rc-video-carousel__title,
+  .rc-video-carousel__text {
+    &:empty {
+      display: block;
+    }
+  }
+
+  .rc-video-carousel__title {
+    min-height: var(--pobo-video-carousel-title-line-height);
+  }
+
+  .rc-video-carousel__text {
+    min-height: var(--pobo-video-carousel-text-line-height);
+  }
+
+  .rc-video-carousel__item > .content-editor__photo-select-share {
+    top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--pobo-video-carousel-video-aspect-ratio)), var(--pobo-video-carousel-video-max-height)) / 2);
+    left: 50%;
+    width: auto;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+
+  .rc-video-carousel:has(.rc-video-carousel__item:only-child) .rc-video-carousel__item > .embed-responsive {
+    @container (min-width: 640px) {
+      aspect-ratio: var(--pobo-video-carousel-single-aspect-ratio);
+    }
+  }
+}

@@ -1315,6 +1315,45 @@
   --pobo-before-after-label-font-weight: 600;
   --pobo-before-after-label-line-height: 20px;
 
+  // Video carousel
+  --pobo-video-carousel-max-width: 100%;
+  --pobo-video-carousel-margin: 0 auto 40px auto;
+  --pobo-video-carousel-gutter: 50px;
+  --pobo-video-carousel-gutter-sm: 0px;
+  --pobo-video-carousel-bg: transparent;
+  --pobo-video-carousel-gap: 16px;
+  // Počet karet na řádek podle šířky obsahu widgetu (container query), ne podle okna.
+  --pobo-video-carousel-per-view: 4.3;
+  --pobo-video-carousel-per-view-max-900: 3.3;
+  --pobo-video-carousel-per-view-max-640: 2.3;
+  --pobo-video-carousel-per-view-max-420: 1.2;
+  --pobo-video-carousel-text-align: left;
+  // Poměry stran musí být poměr (např. 4 / 5), ne auto.
+  --pobo-video-carousel-video-aspect-ratio: 4 / 5;
+  --pobo-video-carousel-video-max-height: 640px;
+  --pobo-video-carousel-single-aspect-ratio: 16 / 9;
+  --pobo-video-carousel-iframe-aspect-ratio: 16 / 9;
+  --pobo-video-carousel-iframe-crop: 80px;
+  --pobo-video-carousel-video-border-radius: 8px;
+  --pobo-video-carousel-video-bg: #f0edea;
+  --pobo-video-carousel-indicator-content: "";
+  --pobo-video-carousel-indicator-size: 36px;
+  --pobo-video-carousel-indicator-offset: 12px;
+  --pobo-video-carousel-indicator-bg: rgba(0, 0, 0, .4);
+  --pobo-video-carousel-indicator-color: #ffffff;
+  --pobo-video-carousel-title-font-family: var(--pobo-global-font-family, var(--pobo-font-family));
+  --pobo-video-carousel-title-font-size: 18px;
+  --pobo-video-carousel-title-line-height: 24px;
+  --pobo-video-carousel-title-font-weight: 600;
+  --pobo-video-carousel-title-color: #0c0c0c;
+  --pobo-video-carousel-title-margin: 12px 0 4px 0;
+  --pobo-video-carousel-text-font-family: var(--pobo-global-font-family, var(--pobo-font-family));
+  --pobo-video-carousel-text-font-size: 15px;
+  --pobo-video-carousel-text-line-height: 22px;
+  --pobo-video-carousel-text-font-weight: 400;
+  --pobo-video-carousel-text-color: #3d3d3d;
+  --pobo-video-carousel-text-margin: 0;
+
   --pobo-hotspot-max-width: 100%;
   --pobo-hotspot-margin: 0 auto;
   --pobo-hotspot-padding: 0;
