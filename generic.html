@@ -243,32 +243,74 @@
 <script>
   // Náhled runtime Pobo pro rc-video-carousel. Na eshopu tohle obstarává image.pobo.space/assets/editor.js.
 
-  // 1) Runtime karusel: věrná kopie chování z editor.js (pb-carousel-container), jen omezená na tento widget,
-  //    aby se nezměnil náhled ostatních karuselů v generic.html.
-  document.querySelectorAll('.rc-video-carousel.pb-carousel-container').forEach(function (container) {
-    if (container.hasAttribute('data-pobo-init') === true) return;
-    container.setAttribute('data-pobo-init', 'true');
-    var inner = container.getElementsByClassName('pb-carousel-inner')[0];
-    var left = document.createElement('div');
-    left.innerHTML = '<a class="pb-carousel-inner__trigger-left" href="#" id="left"></a>';
-    left.addEventListener('click', function (e) { e.preventDefault(); inner.scrollLeft = inner.scrollLeft - container.offsetWidth; });
-    container.appendChild(left);
-    var right = document.createElement('div');
-    right.innerHTML = '<a class="pb-carousel-inner__trigger-right" href="#" id="right"></a>';
-    right.addEventListener('click', function (e) { e.preventDefault(); inner.scrollLeft = inner.scrollLeft + container.offsetWidth; });
-    container.appendChild(right);
-    var timer = null;
-    inner.addEventListener('scroll', function () {
-      clearTimeout(timer);
-      timer = setTimeout(function () {
+  // 1) Runtime karusel: kopie chování z editor.js pro rc-video-carousel (pobo-plugin, Carousel.ts, initEnhancedCarousel).
+  //    Ostatní karusely mají v editor.js původní chování, tahle kopie se jich netýká.
+  //    Šipky se nastaví hned při načtení a při změně velikosti, obě zmizí, když se karty vejdou.
+  (function () {
+    var EDGE = 20;
+    function measure(inner) {
+      var first = inner.firstElementChild;
+      var visible = inner.clientWidth;
+      if (!first) return { step: visible, pitch: null };
+      var width = first.getBoundingClientRect().width;
+      if (width <= 0) return { step: visible, pitch: null };
+      var pitch = 0;
+      var second = first.nextElementSibling;
+      if (second) pitch = second.getBoundingClientRect().left - first.getBoundingClientRect().left;
+      if (!(pitch > 0)) {
+        var gap = parseFloat(getComputedStyle(inner).columnGap);
+        pitch = width + (isNaN(gap) ? 0 : gap);
+      }
+      var cards = Math.max(1, Math.floor((visible + pitch - width) / pitch));
+      return { step: cards * pitch, pitch: pitch };
+    }
+    function target(inner, direction) {
+      var m = measure(inner);
+      var max = Math.max(0, inner.scrollWidth - inner.clientWidth);
+      var raw = Math.min(max, Math.max(0, inner.scrollLeft + direction * m.step));
+      if (m.pitch === null || raw === max || raw === 0) return raw;
+      var snapped = Math.min(max, Math.round(raw / m.pitch) * m.pitch);
+      var moves = direction === 1 ? snapped > inner.scrollLeft : snapped < inner.scrollLeft;
+      return moves ? snapped : raw;
+    }
+    function setVisible(el, visible) {
+      el.style.visibility = visible ? 'visible' : 'hidden';
+      el.style.opacity = visible ? '100%' : '0%';
+    }
+    function arrow(side, label) {
+      var wrapper = document.createElement('div');
+      var link = document.createElement('a');
+      link.className = 'pb-carousel-inner__trigger-' + side;
+      link.href = '#';
+      link.setAttribute('aria-label', label);
+      wrapper.appendChild(link);
+      return wrapper;
+    }
+    document.querySelectorAll('.rc-video-carousel.pb-carousel-container').forEach(function (container) {
+      if (container.hasAttribute('data-pobo-init') === true) return;
+      container.setAttribute('data-pobo-init', 'true');
+      var inner = container.getElementsByClassName('pb-carousel-inner')[0];
+      if (!inner) return;
+      var left = arrow('left', 'Předchozí');
+      var right = arrow('right', 'Další');
+      left.addEventListener('click', function (e) { e.preventDefault(); inner.scrollLeft = target(inner, -1); });
+      right.addEventListener('click', function (e) { e.preventDefault(); inner.scrollLeft = target(inner, 1); });
+      container.appendChild(left);
+      container.appendChild(right);
+      function update() {
         var x = inner.scrollLeft;
-        left.style.visibility = x >= 0 && x < 20 ? 'hidden' : 'visible';
-        left.style.opacity = x >= 0 && x < 20 ? '0%' : '100%';
-        right.style.visibility = inner.scrollWidth - inner.clientWidth - 20 < x ? 'hidden' : 'visible';
-        right.style.opacity = inner.scrollWidth - inner.clientWidth - 20 < x ? '0%' : '100%';
-      }, 10);
-    }, { capture: true, passive: true });
-  });
+        var overflows = inner.scrollWidth > inner.clientWidth;
+        setVisible(left, overflows && x >= EDGE);
+        setVisible(right, overflows && inner.scrollWidth - inner.clientWidth - EDGE >= x);
+      }
+      var timer = null;
+      function onScroll() { clearTimeout(timer); timer = setTimeout(update, 10); }
+      update();
+      inner.addEventListener('scroll', onScroll, { passive: true });
+      if (typeof ResizeObserver !== 'undefined') new ResizeObserver(onScroll).observe(inner);
+      else window.addEventListener('resize', onScroll, { passive: true });
+    });
+  })();
 
   // 2) Přehrávání: v HTML je jen náhled a ID videa (data-pobo-video-library, data-pobo-video-id).
   //    Iframe s Bunny přehrávačem vložíme, až se karta blíží k obrazovce, a ovládáme ho přes player.js (postMessage).

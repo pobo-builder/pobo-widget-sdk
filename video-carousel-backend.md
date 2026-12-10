@@ -187,7 +187,7 @@ Bod 3 je implementovaný v repozitáři `pobo-plugin` (z něj se builduje `edito
 - `playsinline=true` v URL přehrávače (commit `c7dcbd8`), aby iPhone nepouštěl video ve svém přehrávači přes celou obrazovku.
 - Ruční test na iPhonu a iPadu (Safari, testovací stránka přes dočasnou veřejnou adresu): první video se samo pustí, při posunu karuselu se pustí další, klepnutí video zastaví a vrátí náhled. Oranžové tlačítko Bunny se neobjevilo, nic se neotevřelo přes celou obrazovku. iPad se chová stejně jako iPhone. Neověřeno: úsporný režim iPhonu (automatické přehrávání pak neproběhne, zůstane náhled s ikonou play).
 
-Po nasazení nového `editor.js` se dají z `rc-video-carousel.scss` smazat pravidla, která skrývají šipky podle počtu položek (`&:has(.rc-video-carousel__item:last-child:nth-child(-n+4))` a další). Dřív ne, jinak by šipky zůstaly vidět i tam, kde není kam posouvat.
+Pravidla v `rc-video-carousel.scss`, která skrývala šipky podle počtu položek, jsou smazaná. Šipky řídí jen `editor.js`, proto se SDK CSS a nový `editor.js` musí nasadit spolu (CSS ne dřív).
 
 ### e) Zadání: změny karuselu jen pro videokarusel
 
@@ -226,7 +226,7 @@ Vlastní karusel pro videa nevzniká: zdvojil by šipky, jejich styly a proměnn
 - Ruční kontrola na jednom eshopu se starým karuselem (inline-block karty s marginem): šipky a posun stejné jako dnes.
 - Ruční kontrola videokaruselu: levá šipka skrytá na začátku, posun po celých kartách, při 1 až 4 videích na desktopu žádné šipky.
 
-CSS v `rc-video-carousel.scss` se kvůli tomu nemění. Pravidla, která skrývají šipky podle počtu videí, smí zmizet až po nasazení `editor.js` s tímto chováním (viz konec 3d).
+Pravidla v CSS, která skrývala šipky podle počtu videí, jsou smazaná (viz konec 3d). Ukázka v `generic.html` používá kopii `initEnhancedCarousel`.
 
 ## 4. Do budoucna
 

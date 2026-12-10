@@ -1323,7 +1323,6 @@
   --pobo-video-carousel-bg: transparent;
   --pobo-video-carousel-gap: 16px;
   // Počet karet na řádek podle šířky obsahu widgetu (container query), ne podle okna.
-  // Skrývání šipek v CSS počítá s těmito výchozími hodnotami, při jiných je potřeba ho upravit.
   --pobo-video-carousel-per-view: 4.3;
   --pobo-video-carousel-per-view-max-900: 3.3;
   --pobo-video-carousel-per-view-max-640: 2.3;
