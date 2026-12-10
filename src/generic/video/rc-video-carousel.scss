@@ -264,45 +264,46 @@
     }
   }
 
-  // Když se všechna videa vejdou na řádek, není kam posouvat. Runtime šipky skrývá až po prvním posunu,
-  // proto je skryjeme tady. Hranice odpovídají výchozím --pobo-video-carousel-per-view* (4.3 / 3.3 / 2.3 / 1.2).
-  &:has(.rc-video-carousel__item:last-child:nth-child(-n+4)) {
-    .pb-carousel-inner__trigger-left,
-    .pb-carousel-inner__trigger-right {
-      @container (min-width: 900px) {
-        display: none;
-      }
-    }
-  }
-
-  &:has(.rc-video-carousel__item:last-child:nth-child(-n+3)) {
-    .pb-carousel-inner__trigger-left,
-    .pb-carousel-inner__trigger-right {
-      @container (min-width: 640px) {
-        display: none;
-      }
-    }
-  }
-
-  &:has(.rc-video-carousel__item:last-child:nth-child(-n+2)) {
-    .pb-carousel-inner__trigger-left,
-    .pb-carousel-inner__trigger-right {
-      @container (min-width: 420px) {
-        display: none;
-      }
-    }
-  }
-
-  &:has(.rc-video-carousel__item:only-child) {
-    .pb-carousel-inner__trigger-left,
-    .pb-carousel-inner__trigger-right {
-      display: none;
-    }
-  }
+  // Šipky schová runtime (editor.js), když se všechna videa vejdou a není kam posouvat.
 }
 
 .content-editor__widget {
   .rc-video-carousel {
     max-width: 800px;
+  }
+
+  // Editor nevykresluje facade (__video s náhledem), ale bootstrapový .embed-responsive-16by9
+  // s iframem přehrávače. Bez tohoto pravidla by video v editoru bylo 16:9 bez zaoblení.
+  // Rámeček dostane tvar karty a iframe ho vyplní (cover) stejně jako na e-shopu.
+  .rc-video-carousel__item > .embed-responsive {
+    container-type: size;
+    width: 100%;
+    max-height: var(--pobo-video-carousel-video-max-height);
+    aspect-ratio: var(--pobo-video-carousel-video-aspect-ratio);
+    padding: 0;
+    overflow: hidden;
+    border-radius: var(--pobo-video-carousel-video-border-radius);
+    background: var(--pobo-video-carousel-video-bg);
+
+    &::before {
+      display: none;
+    }
+
+    > .embed-responsive-item {
+      top: 50%;
+      bottom: auto;
+      left: 50%;
+      width: max(100cqw, 100cqh * (var(--pobo-video-carousel-iframe-aspect-ratio)));
+      max-width: none;
+      height: max(100cqh, 100cqw / (var(--pobo-video-carousel-iframe-aspect-ratio)));
+      border: 0;
+      transform: translate(-50%, -50%);
+    }
+  }
+
+  .rc-video-carousel:has(.rc-video-carousel__item:only-child) .rc-video-carousel__item > .embed-responsive {
+    @container (min-width: 640px) {
+      aspect-ratio: var(--pobo-video-carousel-single-aspect-ratio);
+    }
   }
 }
