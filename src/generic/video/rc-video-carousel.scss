@@ -301,6 +301,21 @@
     }
   }
 
+  // Tlačítko „Vybrat video“ je absolutně pozicované. Bez relative na kartě by se tlačítka
+  // všech karet skládala přes sebe doprostřed karuselu. Svisle ho centrujeme na video
+  // stejným výpočtem výšky videa jako šipky (100cqw je šířka karuselu).
+  .rc-video-carousel__item {
+    position: relative;
+  }
+
+  .rc-video-carousel__item > .content-editor__photo-select-share {
+    top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--pobo-video-carousel-video-aspect-ratio)), var(--pobo-video-carousel-video-max-height)) / 2);
+    left: 50%;
+    width: auto;
+    transform: translate(-50%, -50%);
+    white-space: nowrap;
+  }
+
   .rc-video-carousel:has(.rc-video-carousel__item:only-child) .rc-video-carousel__item > .embed-responsive {
     @container (min-width: 640px) {
       aspect-ratio: var(--pobo-video-carousel-single-aspect-ratio);
