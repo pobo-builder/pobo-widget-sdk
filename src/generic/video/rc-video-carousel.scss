@@ -308,6 +308,23 @@
     position: relative;
   }
 
+  // Na e-shopu se prázdný nadpis a popisek schovají (backend je ani nevypíše).
+  // V editoru ale pole musí zůstat, jinak by do něj po smazání nešlo znovu psát.
+  .rc-video-carousel__title,
+  .rc-video-carousel__text {
+    &:empty {
+      display: block;
+    }
+  }
+
+  .rc-video-carousel__title {
+    min-height: var(--pobo-video-carousel-title-line-height);
+  }
+
+  .rc-video-carousel__text {
+    min-height: var(--pobo-video-carousel-text-line-height);
+  }
+
   .rc-video-carousel__item > .content-editor__photo-select-share {
     top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--pobo-video-carousel-video-aspect-ratio)), var(--pobo-video-carousel-video-max-height)) / 2);
     left: 50%;
