@@ -343,3 +343,19 @@
     }
   }
 }
+
+// Náhled v panelu widgetů editoru: šipky tu nejsou, takže bez okrajů pro ně. Panel je úzký
+// (kolem 330 px), běžně by z něj byla vidět jedna karta. Dvě a kus třetí ukážou, že jde o karusel.
+.content-editor__component-preview .rc-video-carousel {
+  --pobo-video-carousel-gutter: 0px;
+  --pobo-video-carousel-gutter-sm: 0px;
+  --pobo-video-carousel-gap: 10px;
+  --pobo-video-carousel-per-view-max-420: 2.3;
+  // Mezera pod karuselem patří mezi widgety v popisku, v náhledu by jen zvětšila dlaždici.
+  --pobo-video-carousel-margin: 0 auto;
+
+  // Runtime karusel dává pod pás karet 20 px. V náhledu se neposouvá, takže je zbytečný.
+  .rc-video-carousel__inner {
+    padding-bottom: 0;
+  }
+}
