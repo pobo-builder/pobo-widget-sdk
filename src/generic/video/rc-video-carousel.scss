@@ -374,6 +374,12 @@
   --pobo-video-carousel-per-view-max-420: 2.3;
   // Mezera pod karuselem patří mezi widgety v popisku, v náhledu by jen zvětšila dlaždici.
   --pobo-video-carousel-margin: 0 auto;
+  // Písmo jako u ostatních widgetů v panelu (nadpisy kolem 14 px, texty 10 až 11 px).
+  --pobo-video-carousel-title-font-size: 14px;
+  --pobo-video-carousel-title-line-height: 18px;
+  --pobo-video-carousel-title-margin: 8px 0 2px 0;
+  --pobo-video-carousel-text-font-size: 11px;
+  --pobo-video-carousel-text-line-height: 15px;
 
   // Runtime karusel dává pod pás karet 20 px. V náhledu se neposouvá, takže je zbytečný.
   .rc-video-carousel__inner {
