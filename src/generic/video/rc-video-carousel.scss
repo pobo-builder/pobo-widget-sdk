@@ -11,6 +11,10 @@
   position: relative;
   isolation: isolate;
   container-type: inline-size;
+  // Container query bere widgetu vlastní šířku obsahu (počítá se jako 0). Ve sloupci, který se šířkou
+  // řídí podle obsahu (Shoptet: popisek a parametry vedle sebe ve flexu), by se pak popisek smrskl
+  // na pár pixelů. Takhle se karusel chová jako dlouhý text: zabere, kolik je místa.
+  contain-intrinsic-inline-size: 100vw;
   box-sizing: border-box;
   width: 100%;
   max-width: var(--pobo-video-carousel-max-width);
