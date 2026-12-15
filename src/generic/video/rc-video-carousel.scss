@@ -274,6 +274,25 @@
 .content-editor__widget {
   .rc-video-carousel {
     max-width: 800px;
+    // Mezeru mezi widgety v editoru dělá editor sám, spodní okraj z e-shopu by ji zdvojil.
+    --pobo-video-carousel-margin: 0 auto;
+  }
+
+  // Pás karet je posuvný (overflow), takže ořízne vše, co přečnívá: i žlutou záři kolem
+  // upravovaného nadpisu a popisku. Pás se roztáhne o 10 px na každou stranu a padding vrátí
+  // karty na místo. Spodních 20 px z runtime karuselu tu není potřeba.
+  .rc-video-carousel .rc-video-carousel__inner {
+    margin: -10px;
+    padding: 10px;
+    scroll-padding-inline: 10px;
+  }
+
+  // Editor za každou kartu vkládá .content-editor__copy-container, takže karta není poslední
+  // ani jediný potomek a počet videí z e-shopu (last-child:nth-child) tu nesedí. N karet = 2N potomků.
+  @for $count from 1 through 5 {
+    .rc-video-carousel:has(> .rc-video-carousel__inner > .content-editor__copy-container:last-child:nth-child(#{$count * 2})) {
+      --rc-video-carousel-count: #{$count};
+    }
   }
 
   // Editor nevykresluje facade (__video s náhledem), ale bootstrapový .embed-responsive-16by9
@@ -283,7 +302,7 @@
     container-type: size;
     width: 100%;
     max-height: var(--pobo-video-carousel-video-max-height);
-    aspect-ratio: var(--pobo-video-carousel-video-aspect-ratio);
+    aspect-ratio: var(--rc-video-carousel-editor-ratio, var(--pobo-video-carousel-video-aspect-ratio));
     padding: 0;
     overflow: hidden;
     border-radius: var(--pobo-video-carousel-video-border-radius);
@@ -330,16 +349,18 @@
   }
 
   .rc-video-carousel__item > .content-editor__photo-select-share {
-    top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--pobo-video-carousel-video-aspect-ratio)), var(--pobo-video-carousel-video-max-height)) / 2);
+    top: calc(min((100cqw - var(--pobo-video-carousel-gap) * (var(--rc-video-carousel-visible) - 1)) / var(--rc-video-carousel-visible) / (var(--rc-video-carousel-editor-ratio, var(--pobo-video-carousel-video-aspect-ratio))), var(--pobo-video-carousel-video-max-height)) / 2);
     left: 50%;
     width: auto;
     transform: translate(-50%, -50%);
     white-space: nowrap;
   }
 
-  .rc-video-carousel:has(.rc-video-carousel__item:only-child) .rc-video-carousel__item > .embed-responsive {
+  // Jedno video: na širokém widgetu 16:9 jako na e-shopu. Proměnnou čte rámeček videa i výpočet
+  // polohy tlačítka „Vybrat video“, aby tlačítko zůstalo uprostřed videa.
+  .rc-video-carousel:has(> .rc-video-carousel__inner > .content-editor__copy-container:last-child:nth-child(2)) .rc-video-carousel__inner {
     @container (min-width: 640px) {
-      aspect-ratio: var(--pobo-video-carousel-single-aspect-ratio);
+      --rc-video-carousel-editor-ratio: var(--pobo-video-carousel-single-aspect-ratio);
     }
   }
 }
