@@ -145,18 +145,24 @@
 }
 
 .content-editor__component-preview .rc-scale {
-  --pobo-typo-h2-font-size: 14px;
-  --pobo-typo-h2-line-height: 18px;
-  --pobo-typo-h2-margin: 0 0 10px;
-  --pobo-scale-item-gap: 10px;
-  --pobo-scale-label-font-size: 11px;
-  --pobo-scale-value-font-size: 11px;
-  --pobo-scale-legend-font-size: 10px;
-  --pobo-scale-dot-size: 14px;
-  --pobo-scale-dot-gap: 6px;
-  --pobo-scale-bar-height: 8px;
-  --pobo-scale-marker-size: 14px;
-  --pobo-scale-marker-border-width: 3px;
-  --pobo-scale-step-height: 6px;
-  --pobo-scale-step-gap: 4px;
+  --pobo-typo-h2-font-size: 12px;
+  --pobo-typo-h2-line-height: 16px;
+  --pobo-typo-h2-margin: 0 0 6px;
+  --pobo-scale-item-gap: 6px;
+  --pobo-scale-label-font-size: 10px;
+  --pobo-scale-value-font-size: 10px;
+  --pobo-scale-legend-font-size: 9px;
+  --pobo-scale-dot-size: 10px;
+  --pobo-scale-dot-gap: 4px;
+  --pobo-scale-bar-height: 6px;
+  --pobo-scale-axis-height: 3px;
+  --pobo-scale-marker-size: 10px;
+  --pobo-scale-marker-border-width: 2px;
+  --pobo-scale-marker-ring-width: 1px;
+  --pobo-scale-step-height: 5px;
+  --pobo-scale-step-gap: 3px;
+
+  .rc-scale__item {
+    row-gap: 3px;
+  }
 }

@@ -155,27 +155,51 @@
 }
 
 .content-editor__component-preview .rc-scale {
-  --pobo-scale-dot-size: 14px;
-  --pobo-scale-dot-gap: 6px;
+  --pobo-scale-dot-size: 10px;
+  --pobo-scale-dot-gap: 4px;
 
-  padding: 10px 0;
+  padding: 6px 0;
 
   .rc-scale__title {
-    margin: 0 0 10px;
-    font-size: 14px;
-    line-height: 18px;
+    margin: 0 0 6px;
+    font-size: 12px;
+    line-height: 16px;
   }
 
   .rc-scale__list {
-    row-gap: 10px;
+    row-gap: 6px;
+  }
+
+  .rc-scale__item {
+    row-gap: 3px;
   }
 
   .rc-scale__label,
   .rc-scale__value {
-    font-size: 11px;
+    font-size: 10px;
   }
 
   .rc-scale__legend {
-    font-size: 10px;
+    font-size: 9px;
+  }
+
+  .rc-scale__item--bar .rc-scale__track {
+    height: 6px;
+  }
+
+  .rc-scale__item--axis .rc-scale__track {
+    height: 3px;
+    margin: 5px;
+
+    &::after {
+      width: 10px;
+      height: 10px;
+      border-width: 2px;
+      box-shadow: 0 0 0 1px var(--pobo-scale-active);
+    }
+  }
+
+  .rc-scale__item--step .rc-scale__track {
+    height: 5px;
   }
 }
