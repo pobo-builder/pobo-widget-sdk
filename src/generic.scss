@@ -9,6 +9,7 @@
 
 @import "utils/container-resolver";
 @import "utils/native-variable";
+@import "utils/scale-value";
 @import "utils/infobox";
 @import "utils/gallery";
 @import "generic/part/parameter-core";
@@ -69,6 +70,7 @@
 @import "generic/rc-hotspot";
 @import "generic/rc-before-after";
 @import "generic/rc-photo-card-right";
+@import "generic/rc-scale";
 
 @import "generic/text-and-image/rc-image-right-two-column";
 @import "generic/text-and-image/rc-image-left-two-column";

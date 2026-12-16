@@ -1,0 +1,11 @@
+@for $i from 0 through 100 {
+  .pb-scale-p--#{$i} {
+    --rc-scale-p: #{$i};
+  }
+}
+
+@for $i from 2 through 10 {
+  .pb-scale-m--#{$i} {
+    --rc-scale-m: #{$i};
+  }
+}
