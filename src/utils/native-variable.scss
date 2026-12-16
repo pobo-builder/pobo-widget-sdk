@@ -1388,6 +1388,36 @@
   --pobo-hotspot-list-padding-mobile: 0 4px;
   --pobo-hotspot-list-number-gap-mobile: 12px;
 
+  --pobo-scale-max-width: 760px;
+  --pobo-scale-margin: 0;
+  --pobo-scale-item-gap: 22px;
+  --pobo-scale-column-gap: 24px;
+  --pobo-scale-label-width: 180px;
+  --pobo-scale-label-font-size: 17px;
+  --pobo-scale-label-font-weight: 600;
+  --pobo-scale-label-color: #1b1f24;
+  --pobo-scale-value-font-size: 17px;
+  --pobo-scale-value-font-weight: 700;
+  --pobo-scale-value-color: #1b1f24;
+  --pobo-scale-legend-font-size: 14px;
+  --pobo-scale-legend-color: #5b6570;
+  --pobo-scale-legend-active-color: #1b1f24;
+  --pobo-scale-legend-active-font-weight: 700;
+  --pobo-scale-active: #1f6feb;
+  --pobo-scale-inactive: #dfe5ec;
+  --pobo-scale-dot-shape: radial-gradient(circle closest-side, #000 calc(100% - 1px), transparent 100%);
+  --pobo-scale-dot-size: 20px;
+  --pobo-scale-dot-gap: 10px;
+  --pobo-scale-bar-height: 12px;
+  --pobo-scale-bar-radius: 999px;
+  --pobo-scale-axis-height: 4px;
+  --pobo-scale-marker-size: 22px;
+  --pobo-scale-marker-border-width: 4px;
+  --pobo-scale-marker-border-color: #ffffff;
+  --pobo-scale-marker-ring-width: 2px;
+  --pobo-scale-step-height: 10px;
+  --pobo-scale-step-gap: 6px;
+
   // RC Photo Card Right
   --pobo-photo-card-right-margin: 32px 0;
   --pobo-photo-card-right-margin-mobile: 20px 0;
