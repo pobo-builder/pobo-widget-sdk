@@ -1,0 +1,54 @@
+// Icons from the Pobo icon library (image.pobo.*/icons/…) are drawn at 512×512. AI generation
+// and MCP put them into the icon slots of these widgets, whose CSS does not size the icon, so
+// they rendered at full 512px — in the editor and on the eshop. Each rule gives a library icon
+// the box the widget's own default icon is shown in (measured 2026-12-21). Only `[src*="/icons/"]`
+// matches: icons the merchant uploaded (/images/…) and the template defaults keep their look.
+
+// widget-profit (105–107): default icon 128px; the variant without a root class (146): 50px.
+.rc-profit__list-ico-img[src*="/icons/"] {
+  width: auto;
+  height: auto;
+  max-width: 50px;
+  max-height: 50px;
+  object-fit: contain;
+}
+
+.widget-profit .rc-profit__list-ico-img[src*="/icons/"] {
+  max-width: 128px;
+  max-height: 128px;
+}
+
+// feature-card (367): 24px.
+.rc-feature-card__icon-img[src*="/icons/"] {
+  width: auto;
+  height: auto;
+  max-width: 24px;
+  max-height: 24px;
+  object-fit: contain;
+}
+
+// Arsov, shop.tomasarsov.cz — Fotka vlevo / vpravo (122, 123): 36px; O šamponu (126): 40px.
+.arsov-photo-left__items-img[src*="/icons/"] {
+  width: auto;
+  height: auto;
+  max-width: 36px;
+  max-height: 36px;
+  object-fit: contain;
+}
+
+.arsov-photo-right__items-img[src*="/icons/"] {
+  width: auto;
+  height: auto;
+  max-width: 40px;
+  max-height: 40px;
+  object-fit: contain;
+}
+
+// Arsov effect (264): the 48px icon row of a card.
+.pb-arsov-effects__card-img[src*="/icons/"] {
+  width: auto;
+  height: auto;
+  max-width: 64px;
+  max-height: 48px;
+  object-fit: contain;
+}
